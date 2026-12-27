@@ -74,7 +74,7 @@ CatCursor.slnx
 | [IdleOptions.cs](../src/CatCursor/Editor/IdleOptions.cs) | Игрушка и разрешение засыпать для выбранного питомца. |
 | [EditorArtwork.cs](../src/CatCursor/Editor/EditorArtwork.cs) | Векторный рисунок клубков и вспомогательные операции с цветами. |
 | [EditorColorPalette.cs](../src/CatCursor/Editor/EditorColorPalette.cs) | Образцы цветов и выбор собственного оттенка. |
-| [EditorSectionIcons.cs](../src/CatCursor/Editor/EditorSectionIcons.cs) | Рисунки на кнопках вкладок. |
+| [EditorSectionIcons.cs](../src/CatCursor/Editor/EditorSectionIcons.cs) | Рисует иконки вкладок и подбирает цвета выделения по облику питомца и теме окна. |
 | [EditorToggle.cs](../src/CatCursor/Editor/EditorToggle.cs) | Переключатель с клубком и нитью. |
 
 ## Профиль пользователя

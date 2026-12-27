@@ -17,7 +17,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DebugType>none</DebugType>
     <Product>Cat Cursor</Product>
-    <Version>1.6.0</Version>
+    <Version>1.6.1</Version>
     <Bundle Condition="'$(Bundle)'==''">$(MSBuildProjectDirectory)\..\..\build\setup</Bundle>
   </PropertyGroup>
   <ItemGroup>

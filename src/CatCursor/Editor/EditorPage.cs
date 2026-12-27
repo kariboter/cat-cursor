@@ -38,7 +38,8 @@ internal sealed class EditorPage : Canvas
 
     private readonly Palette ink;
     private readonly Action<Action<Skin>> edit;
-    private readonly Dictionary<Section, (Button Button, StackPanel Body)> tabs = [];
+    private sealed record Tab(Button Button, StackPanel Body, TextBlock Caption, EditorSectionIcons Icon);
+    private readonly Dictionary<Section, Tab> tabs = [];
     private readonly List<Action<Skin>> readStyle = [];
     private readonly List<PrecisionSlider> sliders = [];
     private readonly List<EditorColorPalette> palettes = [];
@@ -86,14 +87,19 @@ internal sealed class EditorPage : Canvas
                 VerticalAlignment = VerticalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center,
                 VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(0),
             };
-            var symbol = new Viewbox { Width = 25, Height = 25, Child = EditorSectionIcons.Create(icon) };
+            var art = new EditorSectionIcons(icon);
+            var symbol = new Viewbox { Width = 25, Height = 25, Child = art.View };
             var caption = Label(name, 12, 500);
             caption.HorizontalAlignment = HorizontalAlignment.Center;
             var content = new StackPanel { Spacing = 2, Children = { symbol, caption } };
             AutomationProperties.SetAccessibilityView(content, AccessibilityView.Raw);
             button.Content = content;
-            button.Resources["ButtonBackgroundPointerOver"] = ink.Hover;
-            button.Resources["ButtonBackgroundPressed"] = ink.Active;
+            button.FocusVisualPrimaryBrush = art.SelectedBorder;
+            button.FocusVisualMargin = new Thickness(-2);
+            button.Resources["ButtonBackgroundPointerOver"] = art.SelectedBackground;
+            button.Resources["ButtonBackgroundPressed"] = art.SelectedBackground;
+            button.Resources["ButtonBorderBrushPointerOver"] = art.SelectedBorder;
+            button.Resources["ButtonBorderBrushPressed"] = art.SelectedBorder;
             AutomationProperties.SetName(button, name);
             ToolTipService.SetToolTip(button, name);
             button.Click += (_, _) => SelectSection(section);
@@ -106,7 +112,7 @@ internal sealed class EditorPage : Canvas
             AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level2);
             form.Children.Add(title);
             booklet.Children.Add(form);
-            tabs.Add(section, (button, form));
+            tabs.Add(section, new Tab(button, form, caption, art));
         }
         SetTop(toolbar, 54);
         Children.Add(toolbar);
@@ -142,12 +148,19 @@ internal sealed class EditorPage : Canvas
         });
     }
 
+    internal void UpdateIcons(Skin style)
+    {
+        foreach (var tab in tabs.Values)
+            tab.Icon.Update(style, ink);
+    }
+
     internal void Refresh(Skin style, bool detailedSliders, bool scrollToTop = false)
     {
         syncing = true;
         detailMode = detailedSliders;
         try
         {
+            UpdateIcons(style);
             bool picture = style.animal == global::Animal.picture;
             tabs[Section.Face].Button.IsEnabled = !picture;
             tabs[Section.Shape].Button.IsEnabled = !picture;
@@ -189,11 +202,10 @@ internal sealed class EditorPage : Canvas
         {
             bool selected = key == section;
             tab.Body.Visibility = Shown(selected);
-            tab.Button.Background = selected ? ink.Active : ink.Card;
-            tab.Button.BorderBrush = selected ? ink.Accent : ink.Stroke;
+            tab.Button.Background = selected ? tab.Icon.SelectedBackground : ink.Card;
+            tab.Button.BorderBrush = selected ? tab.Icon.SelectedBorder : ink.Stroke;
+            tab.Caption.Foreground = selected ? tab.Icon.SelectedText : ink.Text;
             tab.Button.BorderThickness = new Thickness(selected ? 2 : 1);
-            tab.Button.Resources["ButtonBorderBrushPointerOver"] = tab.Button.BorderBrush;
-            tab.Button.Resources["ButtonBorderBrushPressed"] = tab.Button.BorderBrush;
             AutomationProperties.SetItemStatus(tab.Button, selected ? "Выбрано" : "");
         }
         activeSection = section;

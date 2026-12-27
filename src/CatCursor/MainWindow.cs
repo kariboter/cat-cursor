@@ -397,6 +397,7 @@ internal sealed class MainWindow : Window
 
     private void UpdateStylePreview()
     {
+        editor?.UpdateIcons(selectedStyle);
         previewArt.Apply(selectedStyle);
         frame.Apply(selectedStyle);
         previewHint.Visibility = selectedStyle.animal == global::Animal.picture ? Visibility.Collapsed : Visibility.Visible;
@@ -607,7 +608,11 @@ internal sealed class MainWindow : Window
         return bitmap;
     }
 
-    private void UpdateTheme() => ink.Update(host.ActualTheme, accessibility.HighContrast);
+    private void UpdateTheme()
+    {
+        ink.Update(host.ActualTheme, accessibility.HighContrast);
+        editor?.UpdateIcons(selectedStyle);
+    }
 
     private void ApplyTheme()
     {

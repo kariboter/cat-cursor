@@ -39,8 +39,11 @@ internal sealed class Palette
         Preview.GradientStops.Add(new GradientStop { Offset = 1 });
     }
 
+    internal bool HighContrast { get; private set; }
+
     internal void Update(ElementTheme theme, bool highContrast)
     {
+        HighContrast = highContrast;
         bool dark = theme == ElementTheme.Dark;
         Surface.Color = Scheme(dark, 0xF7F7FB, 0x211F2A);
         Rail.Color = Scheme(dark, 0xEFEEF6, 0x2A2736);

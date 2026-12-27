@@ -108,7 +108,7 @@ internal sealed class EditorToggle : UserControl
             {
                 Width = 26,
                 Height = 26,
-                Child = EditorSectionIcons.Create(IsOn ? "head-on" : "head-off"),
+                Child = EditorSectionIcons.CreateHead(IsOn),
             });
         }
         else
