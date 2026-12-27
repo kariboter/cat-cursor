@@ -45,7 +45,7 @@ internal sealed class CompositionPetSurface : IDisposable
     internal Surface Decorations => canvas!;
 
     internal bool TryDraw(global::Style style, Animator animation, int width, int height, bool skeleton,
-        Palette palette, float zoom, out bool decorations)
+        Palette palette, out bool decorations)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         decorations = false;
@@ -79,7 +79,7 @@ internal sealed class CompositionPetSurface : IDisposable
                 halo = Rgba(palette.Halo.Color),
                 sparkle = Rgba(palette.Sparkle.Color),
                 shine = Rgba(palette.Shine.Color),
-                transform = new V4(480f * zoom / width, 440f * zoom / height, width * .5f, height * .5f)
+                transform = new V4(480f / width, 440f / height, width * .5f, height * .5f)
             };
             if (!device.TrySubmit(frame, current, scale, replacement is null ? surface : replacementSurface, in card))
                 return false;

@@ -301,13 +301,9 @@ internal sealed class SettingsPage
             StepFrequency = 1, SmallChange = 1, LargeChange = 10,
         };
         AutomationProperties.SetLabeledBy(slider, label);
-        AutomationProperties.SetHelpText(slider, $"От {minimum} до {maximum} процентов");
-        if (part == "opacity")
-        {
-            const string opacityHelp = "Применяется к питомцу рядом с указателем";
-            ToolTipService.SetToolTip(slider, opacityHelp);
-            AutomationProperties.SetHelpText(slider, $"От {minimum} до {maximum} процентов. {opacityHelp}.");
-        }
+        const string desktopHelp = "Влияет только на питомца рядом с указателем";
+        ToolTipService.SetToolTip(slider, desktopHelp);
+        AutomationProperties.SetHelpText(slider, $"От {minimum} до {maximum} процентов. {desktopHelp}.");
         card.Children.Add(slider);
         var min = ui.Text($"{minimum}%", 12, Regular, ink.Muted);
         var max = ui.Text($"{maximum}%", 12, Regular, ink.Muted);

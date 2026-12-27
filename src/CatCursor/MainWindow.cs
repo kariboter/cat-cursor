@@ -321,7 +321,6 @@ internal sealed class MainWindow : Window
         SetNavigationActive(petsPage, petsIndicator, page == Page.Pets);
         SetNavigationActive(editorPage, editorIndicator, page == Page.Editor);
         SetNavigationActive(settingsPage, settingsIndicator, page == Page.Settings);
-        ApplyPreviewDisplay();
         if (page == Page.Pets)
             gallery.UpdateArtwork(state, previewArt);
     }
@@ -434,8 +433,6 @@ internal sealed class MainWindow : Window
 
     private void ApplyPreferences(PreviewSettings? previous = null)
     {
-        if (previous?.Size != state.Size)
-            ApplyPreviewDisplay();
         if (previous?.DetailedSliders != state.DetailedSliders)
             desktopToggle.ShowDetails = state.DetailedSliders;
         if (previous?.Theme != state.Theme)
@@ -448,13 +445,6 @@ internal sealed class MainWindow : Window
         preferences?.Refresh(previous);
         if (previous is null)
             UpdateAnimationState();
-    }
-
-    private void ApplyPreviewDisplay()
-    {
-        int size = currentPage == Page.Settings ? state.Size : 100;
-        // Keep the model clear of the title and the action at the largest sizes.
-        previewArt.PreviewScale = size <= 100 ? size / 100.0 : 1 + (size - 100) * 0.004;
     }
 
     private async Task SaveAsync()

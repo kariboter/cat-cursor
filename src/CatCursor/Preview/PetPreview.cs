@@ -31,7 +31,6 @@ internal sealed class PetPreview : UserControl, IDisposable
     private readonly Animator animator = new();
     private readonly Grid gpuAnchor = new() { IsHitTestVisible = false };
     private readonly Image image = new() { Stretch = Stretch.Uniform, IsHitTestVisible = false };
-    private readonly ScaleTransform zoom = new();
     private readonly InputSystemCursor turnCursor = InputSystemCursor.Create(InputSystemCursorShape.SizeWestEast);
     private readonly DispatcherQueueTimer timer;
     private readonly PreviewMetrics? metrics = PreviewMetrics.Open();
@@ -78,11 +77,9 @@ internal sealed class PetPreview : UserControl, IDisposable
         AutomationProperties.SetName(this, "Предпросмотр питомца");
         AutomationProperties.SetHelpText(this, "Перетащите питомца или используйте стрелки влево и вправо. Home возвращает исходный ракурс.");
 
-        var artwork = new Grid { RenderTransform = zoom, RenderTransformOrigin = new Windows.Foundation.Point(.5, .5) };
-        artwork.Children.Add(gpuAnchor);
-        artwork.Children.Add(image);
         var viewport = new Grid { Background = new SolidColorBrush(Colors.Transparent) };
-        viewport.Children.Add(artwork);
+        viewport.Children.Add(gpuAnchor);
+        viewport.Children.Add(image);
         Content = viewport;
         SizeChanged += (_, args) => viewport.Clip = new RectangleGeometry
         {
@@ -184,19 +181,6 @@ internal sealed class PetPreview : UserControl, IDisposable
             idleSince = Stopwatch.GetTimestamp();
             nextCompositorFrame = 0;
             ReconcileClock();
-        }
-    }
-
-    internal double PreviewScale
-    {
-        get => zoom.ScaleX;
-        set
-        {
-            double next = Math.Clamp(value, .36, 1.5);
-            if (Math.Abs(zoom.ScaleX - next) < .001)
-                return;
-            zoom.ScaleX = zoom.ScaleY = next;
-            MarkMotion();
         }
     }
 
@@ -433,7 +417,7 @@ internal sealed class PetPreview : UserControl, IDisposable
                 double quality = target > IdleFrames ? motionQuality : 1;
                 renderWidth = TextureWidth(Math.Min(nativeWidth, MaximumGpuWidth) * quality, MaximumGpuWidth);
                 renderHeight = TextureHeight(renderWidth);
-                bool submitted = gpu.TryDraw(style, animator, renderWidth, renderHeight, ShowBones, palette, (float)PreviewScale, out bool decorations);
+                bool submitted = gpu.TryDraw(style, animator, renderWidth, renderHeight, ShowBones, palette, out bool decorations);
                 AdjustQuality(now, target, submitted);
                 if (!submitted)
                     return PreviewFrameResult.Busy;
