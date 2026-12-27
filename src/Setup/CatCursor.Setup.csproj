@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>CatCursor.Setup</RootNamespace>
+    <AssemblyName>Cat Cursor Setup</AssemblyName>
+    <AssemblyName Condition="'$(RemoveOnly)'=='true'">Uninstall Cat Cursor</AssemblyName>
+    <DefineConstants Condition="'$(RemoveOnly)'=='true'">$(DefineConstants);REMOVE_ONLY</DefineConstants>
+    <DefineConstants Condition="'$(TestEdition)'=='true'">$(DefineConstants);TEST_EDITION</DefineConstants>
+    <ApplicationIcon>..\CatCursor\Assets\cat.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <Product>Cat Cursor</Product>
+    <Version>1.6.0</Version>
+    <Bundle Condition="'$(Bundle)'==''">$(MSBuildProjectDirectory)\..\..\build\setup</Bundle>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="Microsoft.CSharp" />
+    <Resource Include="..\CatCursor\Assets\Pets\tuxedo.png" Link="Pet.png" />
+    <EmbeddedResource Include="$(Bundle)\files.txt" LogicalName="files.txt" />
+    <EmbeddedResource Include="$(Bundle)\app.zip" LogicalName="app.zip" Condition="'$(RemoveOnly)'!='true'" />
+    <EmbeddedResource Include="$(Bundle)\remove.sha256" LogicalName="remove.sha256" Condition="'$(RemoveOnly)'!='true'" />
+  </ItemGroup>
+</Project>

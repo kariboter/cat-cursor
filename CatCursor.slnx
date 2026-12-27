@@ -1,0 +1,18 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="src/CatCursor/CatCursor.WinUI.csproj" />
+  <Folder Name="/Tests/">
+    <Project Path="tests/ProfileCheck/ProfileCheck.csproj" />
+    <Project Path="tests/PlacementCheck/PlacementCheck.csproj" />
+    <Project Path="tests/TypingEvidenceCheck/TypingEvidenceCheck.csproj" />
+    <Project Path="tests/CursorGuardCheck/CursorGuardCheck.csproj" />
+  </Folder>
+  <Folder Name="/Setup/">
+    <File Path="src/Setup/Build.ps1" />
+    <File Path="src/Setup/Verify.ps1" />
+    <File Path="src/Setup/Wizard.xaml" />
+    <File Path="src/Setup/Wizard.xaml.cs" />
+  </Folder>
+</Solution>

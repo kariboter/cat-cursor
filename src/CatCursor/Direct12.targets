@@ -1,0 +1,38 @@
+<Project>
+  <PropertyGroup>
+    <CatDxc>$(PkgMicrosoft_Direct3D_DXC)\build\native\bin\x64\dxc.exe</CatDxc>
+    <CatAgility>$(PkgMicrosoft_Direct3D_D3D12)\build\native</CatAgility>
+    <CatHlsl>$(MSBuildThisFileDirectory)Engine\cat.hlsl</CatHlsl>
+    <CatNative>$(MSBuildThisFileDirectory)Native</CatNative>
+    <CatShaderModel>6_7</CatShaderModel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(CatAgility)\bin\x64\D3D12Core.dll" Link="D3D12\D3D12Core.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(PkgMicrosoft_Direct3D_D3D12)\LICENSE.txt" Link="D3D12\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildCatNative"
+          Inputs="$(MSBuildThisFileFullPath);$(CatNative)\build.ps1;$(CatNative)\CatD3D12.cpp;$(CatNative)\Gpu.h;$(CatNative)\Readback.h;$(CatAgility)\include\d3d12.h"
+          Outputs="$(IntermediateOutputPath)native\CatD3D12.dll">
+    <MakeDir Directories="$(IntermediateOutputPath)native" />
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File &quot;$(CatNative)\build.ps1&quot; -OutputDirectory &quot;$(MSBuildProjectDirectory)\$(IntermediateOutputPath)native&quot; -AgilityInclude &quot;$(CatAgility)\include&quot;" />
+  </Target>
+  <Target Name="CompileCatDxil"
+          Inputs="$(MSBuildThisFileFullPath);$(CatHlsl);$(CatDxc)"
+          Outputs="$(IntermediateOutputPath)cat.vs.dxil;$(IntermediateOutputPath)cat.ps.dxil;$(IntermediateOutputPath)cat.preview.ps.dxil;$(IntermediateOutputPath)cat.motion.ps.dxil">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="&quot;$(CatDxc)&quot; -nologo -O3 -T vs_$(CatShaderModel) -E vs -Fo &quot;$(IntermediateOutputPath)cat.vs.dxil&quot; &quot;$(CatHlsl)&quot;" />
+    <Exec Command="&quot;$(CatDxc)&quot; -nologo -O3 -T ps_$(CatShaderModel) -E fs -Fo &quot;$(IntermediateOutputPath)cat.ps.dxil&quot; &quot;$(CatHlsl)&quot;" />
+    <Exec Command="&quot;$(CatDxc)&quot; -nologo -O3 -T ps_$(CatShaderModel) -E fs -D CATCURSOR_PREVIEW_BODY=1 -D CATCURSOR_CARD=1 -Fo &quot;$(IntermediateOutputPath)cat.preview.ps.dxil&quot; &quot;$(CatHlsl)&quot;" />
+    <Exec Command="&quot;$(CatDxc)&quot; -nologo -O3 -T ps_$(CatShaderModel) -E fs -D CATCURSOR_MOTION_AA=1 -Fo &quot;$(IntermediateOutputPath)cat.motion.ps.dxil&quot; &quot;$(CatHlsl)&quot;" />
+  </Target>
+  <Target Name="PackageCatDirect12" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="BuildCatNative;CompileCatDxil" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <Content Include="$(IntermediateOutputPath)native\CatD3D12.dll" Link="CatD3D12.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)cat.vs.dxil" LogicalName="cat.vs.dxil" WithCulture="false" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)cat.ps.dxil" LogicalName="cat.ps.dxil" WithCulture="false" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)cat.preview.ps.dxil" LogicalName="cat.preview.ps.dxil" WithCulture="false" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)cat.motion.ps.dxil" LogicalName="cat.motion.ps.dxil" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+</Project>
